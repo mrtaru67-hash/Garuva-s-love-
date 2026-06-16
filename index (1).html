@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine? ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #ffeef2;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating Hearts Background */
+        .hearts-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            bottom: -50px;
+            font-size: 20px;
+            animation: floatUp 6s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% {
+                transform: translateY(-105vh) translateX(var(--randomX)) rotate(var(--randomRotate));
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .card-container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.2);
+            text-align: center;
+            z-index: 2;
+            max-width: 450px;
+            width: 90%;
+            transition: all 0.3s ease;
+        }
+
+        /* Bear Image Wrapper */
+        .bear-display {
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .bear-display img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        /* Text Elements */
+        h1 {
+            color: #d6336c;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .subtext {
+            color: #e84118;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            height: 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        /* Interaction Buttons */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 150px;
+        }
+
+        button {
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s ease, all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn {
+            background-color: #4cd137;
+            color: white;
+            z-index: 10;
+        }
+
+        #yesBtn:hover {
+            background-color: #44bd32;
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background-color: #e84118;
+            color: white;
+        }
+
+        #noBtn:hover {
+            background-color: #c23616;
+        }
+
+        .success h1 {
+            color: #e84393;
+            font-size: 2.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Love Particle Background -->
+    <div class="hearts-bg" id="heartsBg"></div>
+
+    <!-- Interactive Card -->
+    <div class="card-container" id="card">
+        <div class="bear-display">
+            <!-- Starting with the main cute couple gif -->
+            <img id="bearImg" src="https://media.tenor.com/w9N_G9U867MAAAAi/milk-and-mocha-bear.gif" alt="Bears Cute">
+        </div>
+        
+        <h1 id="questionText">Will you be my Valentine? 🥺</h1>
+        <p class="subtext" id="pleadingText"></p>
+
+        <div class="btn-group" id="btnGroup">
+            <button id="yesBtn" onclick="celebrate()">Yes</button>
+            <button id="noBtn" onclick="handleNo()">No</button>
+        </div>
+    </div>
+
+    <script>
+        let noCount = 0;
+        let yesScale = 1;
+        let noScale = 1;
+
+        // Sentences that get progressively more dramatic
+        const guiltTrips = [
+            "Pls cutie say yes... 😭",
+            "Why u don't love me...? 💔",
+            "I love u form bottem of my heart! 😰",
+            "Last chance... My heart can't take it! 🛑"
+        ];
+
+        // Using your specific crying image for the first click and subsequent sad hits
+        const bearGifs = [
+            "https://media.tenor.com/w9N_G9U867MAAAAi/milk-and-mocha-bear.gif", // Start
+            "https://i.pinimg.com/originals/a3/70/32/a37032c6e71b7e641f7c4a7e62d130b3.gif",  // 1 Click: The super crying bear image you provided!
+            "https://i.pinimg.com/originals/1f/a6/36/1fa636e1b8bcfd5d7f03924218a9977a.gif",  // 2 Clicks: Keeps crying
+            "https://i.pinimg.com/originals/4b/1d/24/4b1d24f91f30b5ff792a7fbf7cbbe521.gif",  // 3 Clicks: Still crying hard
+            "https://i.pinimg.com/originals/10/46/c7/1046c7294df44ce203f4987b70297b83.gif"   // 4 Clicks: Maximum sadness
+        ];
+
+        // The specific kissing image you provided for the grand finale
+        const kissingGif = "https://i.pinimg.com/originals/d7/2f/c9/d72fc961a47eec1396864393ff33a566.gif"; 
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const pleadingText = document.getElementById('pleadingText');
+        const bearImg = document.getElementById('bearImg');
+        const questionText = document.getElementById('questionText');
+        const btnGroup = document.getElementById('btnGroup');
+
+        function handleNo() {
+            noCount++;
+
+            if (noCount <= 4) {
+                // Yes grows, No shrinks
+                yesScale += 0.5;
+                noScale -= 0.18;
+
+                yesBtn.style.transform = `scale(${yesScale})`;
+                noBtn.style.transform = `scale(${noScale})`;
+
+                // Update text and set the image to image_4a8848.png
+                pleadingText.innerText = guiltTrips[noCount - 1];
+                bearImg.src = bearGifs[noCount];
+            }
+            
+            // Exactly on the 5th click, erase the No option entirely
+            if (noCount === 5) {
+                noBtn.style.display = 'none';
+                pleadingText.innerText = "There's no escape. You have to say Yes! 😉";
+            }
+        }
+
+        function celebrate() {
+            document.getElementById('card').classList.add('success');
+            questionText.innerText = "I knew it, you also love me! 🥰";
+            pleadingText.innerText = "Forever and always! ❤️";
+            pleadingText.style.color = "#e84393";
+            
+            // Show the kissing couple image image_4a8559.png
+            bearImg.src = kissingGif;
+            
+            // Remove choice buttons
+            btnGroup.style.display = 'none';
+
+            // Heart explosion effect
+            for (let i = 0; i < 35; i++) {
+                setTimeout(createHeart, i * 80);
+            }
+        }
+
+        // Floating Hearts Logic
+        function createHeart() {
+            const container = document.getElementById('heartsBg');
+            const heart = document.createElement('div');
+            heart.classList.add('particle');
+            
+            const symbols = ['❤️', '💖', '💝', '💕'];
+            heart.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.setProperty('--randomX', (Math.random() * 200 - 100) + 'px');
+            heart.style.setProperty('--randomRotate', (Math.random() * 360) + 'deg');
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's'; 
+            
+            container.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        setInterval(createHeart, 350);
+    </script>
+</body>
+</html>
+<script>
+    // Created by Gaurav Taru
+</script>
